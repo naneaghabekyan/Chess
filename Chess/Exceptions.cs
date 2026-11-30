@@ -8,9 +8,9 @@ namespace Chess
 {
 
 
-    public class PlayerDoesNotExistException : Exception
+    public class PlayerNotFoundException : Exception
     {
-        public PlayerDoesNotExistException(string message) : base(message)
+        public PlayerNotFoundException(string message) : base(message)
         {
 
         }
@@ -24,21 +24,15 @@ namespace Chess
         }
     }
 
-    class NotEnoughPlayersException : Exception
+   public  class IncorrectMatchIdException : Exception
     {
-        public NotEnoughPlayersException(string message) : base(message)
+        public IncorrectMatchIdException(string message) : base(message)
         {
 
         }
     }
 
-    public class EmptyRequestException : Exception
-    {
-        public EmptyRequestException(string message) : base(message)
-        {
 
-        }
-    }
 
     public class InvalidNickOrPasException : Exception
     {
@@ -53,4 +47,23 @@ namespace Chess
         public NotUniqueNickException(string message) : base(message) { }
 
     }
+
+    public class LongNicknameException : Exception
+    {
+        public LongNicknameException(string message) : base(message) { }
+
+    }
+
+    public class ShortPasswordException : Exception
+    {
+        public ShortPasswordException(string message) : base(message) { }
+
+    }
+
+    public class IncorrectMatchTypeException : Exception
+    {
+        public IncorrectMatchTypeException(string message) : base(message) { }
+
+    }
+
 }

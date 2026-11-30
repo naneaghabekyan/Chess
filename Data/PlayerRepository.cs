@@ -112,6 +112,41 @@ namespace Data
             return players;
         }
 
+        public Player GetPlayerById(int id)
+        {
+            using (SqlConnection connaction = db.CreateConnection())
+            {
+                connaction.Open();
+
+                string query = "Select PlayerID,Nickname,Rank From Players Where PlayerID = @id";
+
+
+                using (SqlCommand command = new SqlCommand(query, connaction))
+                {
+                    command.Parameters.AddWithValue("@id", id);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        Player temp = new Player();
+
+                        if (reader.Read())
+                        {
+                            temp.Id = (int)reader["PlayerID"];
+                            temp.Nickname = reader["Nickname"].ToString();
+                            temp.Rank = (int)reader["Rank"];
+
+                            return temp;
+
+                        }
+                    }
+                }
+            }
+             return null;
+        }
+
+
+
+
 
 
     }

@@ -11,27 +11,33 @@ namespace ChessAPI.Controllers
 
         private AccountService account = new AccountService();
 
+
         [HttpPost("register")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult RegisterPlayer([FromBody] RegisterRequest request)
         {
             try
             {
-                //if (request == null)
-                //    throw EmptyRequestException("Empty request");
-
                 account.RegisterPlayer(request.Nickname, request.Password);
 
                 return Ok("Account has been created");
-            }
-            catch (EmptyRequestException ex)
-            {
-                return BadRequest(ex.Message);
             }
             catch(InvalidNickOrPasException ex)
             {
                 return BadRequest(ex.Message);
             }
             catch(NotUniqueNickException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (LongNicknameException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (ShortPasswordException ex)
             {
                 return BadRequest(ex.Message);
             }
@@ -40,7 +46,7 @@ namespace ChessAPI.Controllers
         
         [HttpPost("login")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult Login([FromBody] RegisterRequest request)
@@ -50,7 +56,7 @@ namespace ChessAPI.Controllers
                 string token = account.Login(request.Nickname, request.Password);
                 return Ok(token);
             }
-            catch (PlayerDoesNotExistException ex)
+            catch (PlayerNotFoundException ex)
             {
                 return NotFound(ex.Message);
             }

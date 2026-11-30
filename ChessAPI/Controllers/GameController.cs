@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Chess;
 using Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ChessAPI.Controllers
 {
@@ -10,36 +11,73 @@ namespace ChessAPI.Controllers
     {
 
         private readonly GameService game;
-
-        [HttpPost("queue")]
-        public IActionResult AddToQueue([FromBody] Player player)
+        public gameController(GameService game)
         {
-            game.AddQueue(player);
-
-            return Ok("Player added to queue!");
-        }
-        public gameController(GameService room)
-        {
-            this.game = room;
+            this.game = game;
         }
 
-        [HttpPost("match")]
+
+
+        [Authorize]
+        [HttpPost("match/find")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult FindMatch(string type)
         {
-            Match match = game.JoinMatch(type);
+            try
+            {
+                var temp = User.FindFirst("id")?.Value;
 
-            return Ok(match);
+                if (!int.TryParse(temp, out int id))
+                    return Unauthorized();
+
+                Match match = game.JoinMatch(id, type);
+
+                return Ok(match);
+            }
+            catch (PlayerNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch(IncorrectMatchTypeException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+
         }
 
+
+        [Authorize]
         [HttpPost("match/{matchid}/start")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult StartMatch(int matchid)
         {
-            Match match = game.StartMatch(matchid);
+            try
+            {
+                Match match = game.StartMatch(matchid);
 
-            return Ok(match);
+                return Ok(match);
+            }
+            catch(IncorrectMatchIdException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+           
         }
 
+
+        [Authorize]
         [HttpPost("match/{matchid}/move")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult MakeMove(int matchid, [FromBody] string position)
         {
             bool result = game.MakeMove(matchid, position);
@@ -52,17 +90,31 @@ namespace ChessAPI.Controllers
             return Ok("Move accepted!");
         }
 
+
+        [Authorize]
         [HttpGet("match/{matchid}/end")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult CheckGameIsOver(int matchid) 
         {
-            bool result = game.GameIsOver(matchid);
-
-            if (result)
+            try
             {
-                return Ok("The game is over. This is checkmate!");
+                bool result = game.GameIsOver(matchid);
+
+                if (result)
+                {
+                    return Ok("The game is over. This is checkmate!");
+                }
+
+                return Ok("Continue");
+            }
+            catch (IncorrectMatchIdException ex)
+            {
+                return BadRequest(ex.Message);
             }
 
-            return Ok("Continue");
         }
 
     }

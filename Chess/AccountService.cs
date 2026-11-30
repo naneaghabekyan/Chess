@@ -17,18 +17,27 @@ namespace Chess
         public void RegisterPlayer(string nickname,string password)
         {
             if (string.IsNullOrEmpty(nickname) || string.IsNullOrEmpty(password))
-                throw new InvalidNickOrPasException("Invalid nickname or password");
-            
+                throw new InvalidNickOrPasException("Epmty nickname or password");
+
+            if (playerRepository.CheckPlayerExists(nickname) != null)
+                throw new NotUniqueNickException("The nickname already exists");
+
+            if(nickname.Length > 30)
+                throw new LongNicknameException("The nickname must not excced 30 characters");
+
+            if(password.Length < 8)
+                throw new ShortPasswordException("The password must be at least 8 characters");
+
+
+
             Player player = new Player(nickname);
 
             var pas = new PasswordHasher<Player>().HashPassword(player, password);
             player.PasswordHash = pas;
 
-            try
-            {
-                playerRepository.AddPlayer(player);
-            }
-            catch { throw new NotUniqueNickException("The nickname already exists"); }
+
+            playerRepository.AddPlayer(player);
+          
             
         }
 
@@ -38,14 +47,14 @@ namespace Chess
             Player player = playerRepository.CheckPlayerExists(nickname);
 
             if (player == null)
-                throw new PlayerDoesNotExistException("Incorrect login");
+                throw new PlayerNotFoundException("Incorrect login");
             
             var result = new PasswordHasher<Player>().VerifyHashedPassword(player, player.PasswordHash, password);
             if (result == PasswordVerificationResult.Success)
             {
                 JwtService jwtToken = new JwtService();
                 return jwtToken.GenerateToken(player);
-            } 
+            }
             else
             {
                 throw new IncorrectPasswordException("Incorrect password");

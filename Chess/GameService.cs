@@ -15,55 +15,58 @@ namespace Chess
     public class GameService
     {
 
-        private Queue<Player> queue = new Queue<Player>();
+        private Queue<Player> RankedQueue = new Queue<Player>();
+        private Queue<Player> CasualQueue = new Queue<Player>();
         private PlayerRepository Players = new PlayerRepository();
-        private MatchReposotory History = new MatchReposotory();
         private Dictionary<int, Match> ActiveMatches = new Dictionary<int, Match>();
 
         private int MatchID = 1;
 
-       
 
-        public void AddQueue(Player player)
+        public Match JoinMatch(int playerId, string matchType)
         {
-            queue.Enqueue(player);
-           
-        }
+            Player player = Players.GetPlayerById(playerId);
+            if (player == null)
+                throw new PlayerNotFoundException("The player does not exist");
 
 
+            Queue<Player> selectedQueue;
 
-        public Match JoinMatch(string matchType)
-        { 
-            if (queue.Count < 2)
-            {
-                throw new NotEnoughPlayersException("There are not enough players to start the match!");
-            }
+            if (matchType.ToLower() == "ranked")
+                selectedQueue = RankedQueue;
+            else if (matchType.ToLower() == "casual")
+                selectedQueue = CasualQueue;
             else
-            {
-                Player p1 = queue.Dequeue();
-                Player p2 = queue.Dequeue();
+                throw new IncorrectMatchTypeException("Invalid match type");
 
-                Match match;
-                if (matchType.ToLower() == "ranked")
-                {
-                    match = new RankedMatch(p1, p2);
-                }
-                else
-                {
-                    match = new CasualMatch(p1, p2);
-                }
-                match.ID = MatchID;
-                ActiveMatches.Add(match.ID, match);
 
-                MatchID++;
-                return match;
-           
-            }
+            selectedQueue.Enqueue(player);
+
+            if (selectedQueue.Count < 2)
+                return null;
+
+            Player p1 = selectedQueue.Dequeue();
+            Player p2 = selectedQueue.Dequeue();
+
+            Match match;
+
+            if (matchType.ToLower() == "ranked")
+                match = new RankedMatch(p1, p2);
+            else
+                match = new CasualMatch(p1, p2);
+
+            match.ID = MatchID++;
+
+            ActiveMatches.Add(match.ID, match);
+
+            return match;
         }
 
         public Match StartMatch(int id)
         {
             Match match = ActiveMatches[id];
+            if (match == null)
+                throw new IncorrectMatchIdException("Incorrect match id");
 
             match.Start();
 
@@ -90,16 +93,6 @@ namespace Chess
             return match.NewGame.GameStatus;
         }
 
-        public List<MatchHistory> ShowHistory()
-        {
-            return History.GetMatchHistory();
-        }
-
        
-
-        public List<Player> ShowLeaderBoard()
-        {
-           return Players.GetLeaderBoard();
-        }
     }
 }
