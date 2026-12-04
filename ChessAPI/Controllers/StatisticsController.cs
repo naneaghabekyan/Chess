@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Chess;
 using Microsoft.AspNetCore.Authorization;
+using Models;
 
 namespace ChessAPI.Controllers
 {
@@ -11,9 +12,11 @@ namespace ChessAPI.Controllers
 
         private StatisticsService stat = new StatisticsService();
 
+        /// <response code="200">Showing the history</response>
+        /// <response code="401">Player was not authorized․ Missing access token.</response>
         [Authorize]
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(MatchHistory), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult ShowHistory()
@@ -23,6 +26,8 @@ namespace ChessAPI.Controllers
             return Ok(history);
         }
 
+        /// <response code="200">Showing the leaderboard.</response>
+        /// <response code="401">Player was not authorized․ Missing access token.</response>
         [Authorize]
         [HttpGet("leaderboard")]
         [ProducesResponseType(StatusCodes.Status200OK)]

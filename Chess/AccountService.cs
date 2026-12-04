@@ -42,7 +42,7 @@ namespace Chess
         }
 
 
-        public string Login(string nickname, string password)
+        public LoginResponse Login(string nickname, string password)
         {
             Player player = playerRepository.CheckPlayerExists(nickname);
 
@@ -52,8 +52,16 @@ namespace Chess
             var result = new PasswordHasher<Player>().VerifyHashedPassword(player, player.PasswordHash, password);
             if (result == PasswordVerificationResult.Success)
             {
-                JwtService jwtToken = new JwtService();
-                return jwtToken.GenerateToken(player);
+                TokenService token = new TokenService();
+
+                LoginResponse response = new LoginResponse();
+                response.AccessToken = token.GenerateAccessToken(player);
+                response.RefreshToken = token.GenerateRefreshToken();
+
+                TokenRepository tokenRepository = new TokenRepository();
+                tokenRepository.AddToken(response.RefreshToken, player.Id);
+
+                return response;
             }
             else
             {

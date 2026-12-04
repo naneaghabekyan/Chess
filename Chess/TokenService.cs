@@ -1,5 +1,6 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
@@ -7,14 +8,14 @@ using Models;
 
 namespace Chess;
 
-public class JwtService
+public class TokenService
 {
     private const string SecretKey ="naneaghabekyan'sverysecretprotectedkeytogeneratejwt";
 
 
 
 
-    public string GenerateToken(Player account)
+    public string GenerateAccessToken(Player account)
     {
         List<Claim> claims = new List<Claim>
         {
@@ -29,5 +30,11 @@ public class JwtService
         );
 
         return new JwtSecurityTokenHandler().WriteToken(jwtToken);
+    }
+
+    public string GenerateRefreshToken()
+    {
+        var randomBytes = RandomNumberGenerator.GetBytes(64);
+        return Convert.ToBase64String(randomBytes);
     }
 }

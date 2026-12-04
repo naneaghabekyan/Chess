@@ -1,0 +1,6 @@
+@AuthenticationLogic_HostAddress = http://localhost:5196
+
+GET {{AuthenticationLogic_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

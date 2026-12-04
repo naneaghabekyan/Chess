@@ -17,26 +17,35 @@ namespace ChessAPI.Controllers
         }
 
 
-
+        /// <response code="200">Trying to find a match.</response>
+        /// <response code="400">Incorrect match type.</response>
+        /// <response code="404">Player was not found.</response>
+        /// <response code="401">Player was not authorized․ Missing access token.</response>
         [Authorize]
         [HttpPost("match/find")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(MatchResponse),StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult FindMatch(string type)
         {
             try
             {
-                var temp = User.FindFirst("id")?.Value;
-
-                if (!int.TryParse(temp, out int id))
-                    return Unauthorized();
-
+                int id = int.Parse(User.FindFirst("id")?.Value);
+               
                 Match match = game.JoinMatch(id, type);
 
-                return Ok(match);
+                if (match == null)
+                    return Ok("Wait for a second player");
+
+                return Ok(new MatchResponse
+                {
+                    MatchID = match.ID,
+                    MatchType = type,
+                    Player1 = match.Player1.Nickname,
+                    Player2 = match.Player2.Nickname
+                });
             }
             catch (PlayerNotFoundException ex)
             {
@@ -49,11 +58,13 @@ namespace ChessAPI.Controllers
 
         }
 
-
+        /// <response code="200">The match started successful.</response>
+        /// <response code="400">Incorrect match id.</response>
+        /// <response code="401">Player was not authorized․ Missing access token.</response>
         [Authorize]
         [HttpPost("match/{matchid}/start")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(MatchResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult StartMatch(int matchid)
@@ -62,7 +73,12 @@ namespace ChessAPI.Controllers
             {
                 Match match = game.StartMatch(matchid);
 
-                return Ok(match);
+                return Ok(new MatchResponse
+                {
+                    MatchID = match.ID,
+                    Player1 = match.Player1.Nickname,
+                    Player2 = match.Player2.Nickname
+                });
             }
             catch(IncorrectMatchIdException ex)
             {
@@ -71,30 +87,41 @@ namespace ChessAPI.Controllers
            
         }
 
-
+        /// <response code="200">Correct move.</response>
+        /// <response code="400">Incorrect match id or move.</response>
+        /// <response code="401">Player was not authorized․ Missing access token.</response>
         [Authorize]
         [HttpPost("match/{matchid}/move")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult MakeMove(int matchid, [FromBody] string position)
         {
-            bool result = game.MakeMove(matchid, position);
-
-            if (!result)
+            try
             {
-                return BadRequest("Invalid move!");
-            }
+                game.MakeMove(matchid, position);
 
-            return Ok("Move accepted!");
+                return Ok("Move accepted!");
+            }
+            catch (IncorrectMatchIdException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (InvalidMoveException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
 
+        /// <response code="200">Game is over, otherwise continue.</response>
+        /// <response code="400">Incorrect match id.</response>
+        /// <response code="401">Player was not authorized․ Missing access token.</response>
         [Authorize]
         [HttpGet("match/{matchid}/end")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult CheckGameIsOver(int matchid) 
@@ -114,6 +141,7 @@ namespace ChessAPI.Controllers
             {
                 return BadRequest(ex.Message);
             }
+
 
         }
 

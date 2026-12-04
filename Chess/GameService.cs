@@ -64,8 +64,10 @@ namespace Chess
 
         public Match StartMatch(int id)
         {
-            Match match = ActiveMatches[id];
-            if (match == null)
+            Match match;
+            if (ActiveMatches.ContainsKey(id))
+                match = ActiveMatches[id];
+            else
                 throw new IncorrectMatchIdException("Incorrect match id");
 
             match.Start();
@@ -73,23 +75,42 @@ namespace Chess
             return match;
         }
 
-        public bool MakeMove(int id, string pos)
+        public void MakeMove(int id, string pos)
         {
-            Match match = ActiveMatches[id];
+            Match match;
+            if (ActiveMatches.ContainsKey(id))
+                match = ActiveMatches[id];
+            else
+                throw new IncorrectMatchIdException("Incorrect match id");
 
-            bool result = match.NewGame.MakeMove(pos);
+            bool result;
+
+            try
+            {
+                result = match.NewGame.MakeMove(pos);
+            }
+            catch (Exception e) 
+            {
+                result = false;
+            }
+            if(!result)
+                throw new InvalidMoveException("Invalid Move! Try again");
 
             if (result && match.NewGame.GameStatus)
             {
                 match.End();
             }
 
-            return result;
         }
 
         public bool GameIsOver(int id)
         {
-            Match match = ActiveMatches[id];
+            Match match;
+            if (ActiveMatches.ContainsKey(id))
+                match = ActiveMatches[id];
+            else
+                throw new IncorrectMatchIdException("Incorrect match id");
+
             return match.NewGame.GameStatus;
         }
 

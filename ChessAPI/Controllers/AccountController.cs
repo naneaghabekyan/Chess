@@ -11,11 +11,13 @@ namespace ChessAPI.Controllers
 
         private AccountService account = new AccountService();
 
-
+        /// <response code="200">Register successful.</response>
+        /// <response code="400">Invalid nickname or password</response>
+        /// <response code="409">Not unique nickname. </response>
         [HttpPost("register")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult RegisterPlayer([FromBody] RegisterRequest request)
         {
@@ -43,17 +45,20 @@ namespace ChessAPI.Controllers
             }
         }
 
-        
+       
+        /// <response code="200">Login successful. Access and Refresh tokens returned.</response>
+        /// <response code="401">Incorrect password.</response>
+        /// <response code="404">Incorrect login.</response>
         [HttpPost("login")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(LoginResponse),StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult Login([FromBody] RegisterRequest request)
         {
             try
             {
-                string token = account.Login(request.Nickname, request.Password);
+                var token = account.Login(request.Nickname, request.Password);
                 return Ok(token);
             }
             catch (PlayerNotFoundException ex)
