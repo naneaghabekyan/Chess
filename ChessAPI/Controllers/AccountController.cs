@@ -70,5 +70,25 @@ namespace ChessAPI.Controllers
                 return Unauthorized(ex.Message);
             }
         }
+
+
+        /// <response code="200">Access and Refresh tokens returned.</response>
+        /// <response code="404">Invalid Refresh Token.</response>
+        [HttpPost("refresh")]
+        [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public IActionResult UpdateAccessToken([FromBody] string refreshToken)
+        {
+            try
+            {
+                return Ok(account.GetToken(refreshToken));
+            }
+            catch(InValidRefreshTokenException ex)
+            {
+                return Unauthorized(ex.Message);
+            }
+        }
     }
 }

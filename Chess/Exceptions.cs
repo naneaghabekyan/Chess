@@ -72,4 +72,10 @@ namespace Chess
 
     }
 
+    public class InValidRefreshTokenException : Exception
+    {
+        public InValidRefreshTokenException(string message) : base(message) { }
+
+    }
+
 }

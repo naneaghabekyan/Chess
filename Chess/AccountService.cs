@@ -59,7 +59,7 @@ namespace Chess
                 response.RefreshToken = token.GenerateRefreshToken();
 
                 TokenRepository tokenRepository = new TokenRepository();
-                tokenRepository.AddToken(response.RefreshToken, player.Id);
+                tokenRepository.AddRefreshToken(response.RefreshToken, player.Id);
 
                 return response;
             }
@@ -68,6 +68,27 @@ namespace Chess
                 throw new IncorrectPasswordException("Incorrect password");
             }
             
+        }
+
+        public LoginResponse GetToken(string refreshToken) 
+        { 
+            TokenRepository tokenRepository = new TokenRepository(); 
+            
+            Player player = tokenRepository.CheckRefreshToken(refreshToken);
+
+            if (player == null)
+                throw new InValidRefreshTokenException("Your refresh token wasn not found.");
+
+            TokenService token = new TokenService();
+
+            LoginResponse response = new LoginResponse();
+            response.AccessToken = token.GenerateAccessToken(player);
+            response.RefreshToken = token.GenerateRefreshToken();
+
+   
+            tokenRepository.UpdateToken(response.RefreshToken,player.Id);
+
+            return response;
         }
     }
 }

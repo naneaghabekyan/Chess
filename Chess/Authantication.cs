@@ -22,7 +22,9 @@ namespace Chess
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
 
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SecretKey))
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SecretKey)),
+
+                        ClockSkew = TimeSpan.Zero
                     };
                 });
 

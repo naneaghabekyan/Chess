@@ -24,7 +24,7 @@ public class TokenService
         };
 
         var jwtToken = new JwtSecurityToken(
-            expires: DateTime.UtcNow.AddMinutes(60),
+            expires: DateTime.UtcNow.AddMinutes(2),
             claims: claims,
             signingCredentials: new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SecretKey)),SecurityAlgorithms.HmacSha256)
         );
