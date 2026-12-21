@@ -21,7 +21,7 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult ShowHistory()
         {
-            throw new Exception("Test Exception");
+            //throw new Exception("Test Exception");
             var history = stat.ShowHistory();
 
             return Ok(history);

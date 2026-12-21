@@ -12,7 +12,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Models\Models.csproj" />
+		<ProjectReference Include="..\Chess.Domain\Chess.Domain.csproj" />
 	</ItemGroup>
 
 </Project>

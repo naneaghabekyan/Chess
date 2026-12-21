@@ -13,8 +13,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Data\Data.csproj" />
-		<ProjectReference Include="..\Models\Models.csproj" />
+		<ProjectReference Include="..\Chess.Data\Chess.Data.csproj" />
+		<ProjectReference Include="..\Chess.Domain\Chess.Domain.csproj" />
 	</ItemGroup>
 
 </Project>
