@@ -1,6 +1,7 @@
 using System.Reflection;
-using Chess;
-using ChessAPI;
+using Chess.API.Midlware;
+using Chess.Application.Services.GameService;
+using Chess.Application.Services.UserService;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);

@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics.Metrics;
 using System.Numerics;
 using System.Threading;
+using Data;
 using Microsoft.Data.SqlClient;
 using Models;
 
-namespace Data
+namespace Chess.Data.Repositories
 {
     public class PlayerRepository
     {
@@ -27,7 +28,7 @@ namespace Data
                     command.Parameters.AddWithValue("@PasswordHash", player.PasswordHash);
 
                     command.ExecuteNonQuery();
-                   
+
                 }
             }
         }
@@ -84,7 +85,7 @@ namespace Data
         public List<Player> GetLeaderBoard()
         {
             List<Player> players = new List<Player>();
-           
+
 
             using (SqlConnection connaction = db.CreateConnection())
             {
@@ -103,7 +104,7 @@ namespace Data
                         temp.Rank = (int)reader["Rank"];
 
                         players.Add(temp);
-             
+
                     }
 
                 }
@@ -141,7 +142,7 @@ namespace Data
                     }
                 }
             }
-             return null;
+            return null;
         }
 
 

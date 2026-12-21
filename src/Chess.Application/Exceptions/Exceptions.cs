@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Chess
+namespace Chess.Application.Exceptions
 {
 
 
@@ -24,7 +24,7 @@ namespace Chess
         }
     }
 
-   public  class IncorrectMatchIdException : Exception
+    public class IncorrectMatchIdException : Exception
     {
         public IncorrectMatchIdException(string message) : base(message)
         {

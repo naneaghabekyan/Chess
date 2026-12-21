@@ -4,10 +4,11 @@ using System.Linq;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
+using Data;
 using Microsoft.Data.SqlClient;
 using Models;
 
-namespace Data
+namespace Chess.Data.Repositories
 {
     public class TokenRepository
     {
@@ -19,7 +20,7 @@ namespace Data
             {
                 connection.Open();
 
-                string query =@"Insert Into RefreshToken(TokenValue, PlayerID, Created, Expires,Revoked)
+                string query = @"Insert Into RefreshToken(TokenValue, PlayerID, Created, Expires,Revoked)
                                 Values (@value, @playerID, Getdate(), DateAdd(day, 7, GetDate()), 0)";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
@@ -33,7 +34,7 @@ namespace Data
             }
         }
 
-        public void UpdateToken(string value,int id)
+        public void UpdateToken(string value, int id)
         {
             using (SqlConnection connection = db.CreateConnection())
             {
@@ -72,7 +73,7 @@ namespace Data
 
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        if(reader.Read())
+                        if (reader.Read())
                         {
                             Player response = new Player();
 

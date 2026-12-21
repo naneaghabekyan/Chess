@@ -8,17 +8,17 @@ using System.Text;
 using System.Threading.Tasks;
 using Models;
 
-namespace Chess
+namespace Chess.Application.GameLogic
 {
     public class Game
     {
 
         public Board _board = new Board();
-        public bool GameStatus {  get; set; }
-        public bool WinnerColor {  get; set; }
+        public bool GameStatus { get; set; }
+        public bool WinnerColor { get; set; }
         private bool CurrentPlayer = true;
-        
-        
+
+
 
 
         public bool MakeMove(string position)
@@ -29,7 +29,7 @@ namespace Chess
             int _endcol;
             int _endrow;
 
-            
+
             _startcol = position[0] - 'A';
             _startrow = 8 - (position[1] - '0');
             _endcol = position[2] - 'A';
@@ -37,12 +37,12 @@ namespace Chess
 
 
 
-            if (!(_board.MoveValidation(_startcol, _startrow, _endcol,_endrow, CurrentPlayer)))
+            if (!_board.MoveValidation(_startcol, _startrow, _endcol, _endrow, CurrentPlayer))
             {
                 return false;
             }
 
-            if(_board.Mat(!CurrentPlayer))
+            if (_board.Mat(!CurrentPlayer))
             {
                 WinnerColor = CurrentPlayer;
                 GameStatus = true;

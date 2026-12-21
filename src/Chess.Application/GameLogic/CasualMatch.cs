@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Models;
 
-namespace Chess
+namespace Chess.Application.GameLogic
 {
     public class CasualMatch : Match
     {

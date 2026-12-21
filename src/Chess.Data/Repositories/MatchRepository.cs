@@ -5,11 +5,12 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
-using Models; 
+using Models;
+using Data;
 
-namespace Data
+namespace Chess.Data.Repositories
 {
-    public class MatchReposotory
+    public class MatchRepository
     {
         private DatabaseConnection db = new DatabaseConnection();
 
@@ -27,7 +28,7 @@ namespace Data
                     command.Parameters.AddWithValue("@stime", startTime);
                     command.Parameters.AddWithValue("@etime", endTime);
 
-                    return (int)command.ExecuteScalar();  
+                    return (int)command.ExecuteScalar();
                 }
             }
         }
@@ -67,7 +68,7 @@ namespace Data
                 using (SqlCommand command = new SqlCommand(query, connection))
                 using (SqlDataReader reader = command.ExecuteReader())
                 {
-                   
+
                     while (reader.Read())
                     {
                         MatchHistory temp = new MatchHistory();

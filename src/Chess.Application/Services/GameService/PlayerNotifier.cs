@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
+using Chess.Application.GameLogic;
+using Chess.Application.Interfaces;
 using Models;
 
-namespace Chess
+namespace Chess.Application.Services.GameService
 {
     public class PlayerNotifier : IQueueObserver
     {

@@ -7,10 +7,13 @@ using System.Numerics;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
-using Data;
+using Chess.Application.GameLogic;
+using Chess.Application.Interfaces;
+using Chess.Data.Repositories;
 using Models;
+using Chess.Application.Exceptions;
 
-namespace Chess
+namespace Chess.Application.Services.GameService
 {
     public class GameService
     {
@@ -107,11 +110,11 @@ namespace Chess
             {
                 result = match.NewGame.MakeMove(pos);
             }
-            catch (Exception e) 
+            catch (Exception e)
             {
                 result = false;
             }
-            if(!result)
+            if (!result)
                 throw new InvalidMoveException("Invalid Move! Try again");
 
             if (result && match.NewGame.GameStatus)
@@ -132,6 +135,6 @@ namespace Chess
             return match.NewGame.GameStatus;
         }
 
-       
+
     }
 }

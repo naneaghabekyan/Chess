@@ -1,4 +1,4 @@
-﻿using Data;
+﻿using Chess.Data.Repositories;
 using Models;
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
-namespace Chess
+namespace Chess.Application.GameLogic
 {
 
     public class RankedMatch : Match

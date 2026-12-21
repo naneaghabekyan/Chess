@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Data;
+using Chess.Data.Repositories;
 using Models;
 
-namespace Chess
+namespace Chess.Application.Services.GameService
 {
     public class StatisticsService
     {
 
-        private MatchReposotory History = new MatchReposotory();
+        private MatchRepository History = new MatchRepository();
         private PlayerRepository Players = new PlayerRepository();
         public List<MatchHistory> ShowHistory()
         {

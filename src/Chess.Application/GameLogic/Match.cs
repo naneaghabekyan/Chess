@@ -1,5 +1,4 @@
-﻿using Chess;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -7,20 +6,20 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Models;
-using Data;
+using Chess.Data.Repositories;
 
-namespace Chess
+namespace Chess.Application.GameLogic
 {
     public abstract class Match
     {
-        public int ID {  get; set; }
+        public int ID { get; set; }
         public Player Player1 { get; set; }
         public Player Player2 { get; set; }
 
         public Player Winner { get; set; }
 
         public Game NewGame { get; set; }
-        public MatchReposotory History = new MatchReposotory();
+        public MatchRepository History = new MatchRepository();
 
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
@@ -31,7 +30,7 @@ namespace Chess
 
             NewGame = new Game();
         }
-        public virtual void Start() 
+        public virtual void Start()
         {
             StartTime = DateTime.Now;
         }

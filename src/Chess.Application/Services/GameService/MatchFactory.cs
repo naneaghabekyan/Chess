@@ -1,6 +1,7 @@
-﻿using Models;
+﻿using Chess.Application.GameLogic;
+using Models;
 
-namespace Chess
+namespace Chess.Application.Services.GameService
 {
     public static class MatchFactory
     {

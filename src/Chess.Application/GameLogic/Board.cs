@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Data;
 using Models;
 
-namespace Chess
+namespace Chess.Application.GameLogic
 {
     public class Board
     {
@@ -33,7 +33,7 @@ namespace Chess
         private int _blackArqaRow = 0;
         private int _blackArqaCol = 4;
 
-        
+
 
         public Board()
         {
@@ -136,7 +136,7 @@ namespace Chess
                         _blackArqaRow = oldKingRow;
                         _blackArqaCol = oldKingCol;
                     }
- 
+
                     return false;
                 }
 

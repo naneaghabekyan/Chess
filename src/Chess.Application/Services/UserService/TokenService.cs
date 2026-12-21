@@ -6,11 +6,11 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Models;
 
-namespace Chess;
+namespace Chess.Application.Services.UserService;
 
 public class TokenService
 {
-    private const string SecretKey ="naneaghabekyan'sverysecretprotectedkeytogeneratejwt";
+    private const string SecretKey = "naneaghabekyan'sverysecretprotectedkeytogeneratejwt";
 
 
 
@@ -26,7 +26,7 @@ public class TokenService
         var jwtToken = new JwtSecurityToken(
             expires: DateTime.UtcNow.AddMinutes(2),
             claims: claims,
-            signingCredentials: new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SecretKey)),SecurityAlgorithms.HmacSha256)
+            signingCredentials: new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SecretKey)), SecurityAlgorithms.HmacSha256)
         );
 
         return new JwtSecurityTokenHandler().WriteToken(jwtToken);

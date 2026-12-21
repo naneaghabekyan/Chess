@@ -4,11 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Models
+namespace Chess.Domain.Responses
 {
     public class LoginResponse
     {
-        public string AccessToken {  get; set; }
+        public string AccessToken { get; set; }
         public string RefreshToken { get; set; }
     }
 }
