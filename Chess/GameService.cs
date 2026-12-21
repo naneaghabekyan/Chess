@@ -19,8 +19,20 @@ namespace Chess
         private Queue<Player> CasualQueue = new Queue<Player>();
         private PlayerRepository Players = new PlayerRepository();
         private Dictionary<int, Match> ActiveMatches = new Dictionary<int, Match>();
+        private PlayerNotifier Notifier = new PlayerNotifier();
+        private List<IQueueObserver> Observers = new List<IQueueObserver>();
 
         private int MatchID = 1;
+
+        public GameService()
+        {
+            Observers.Add(Notifier);
+        }
+
+        public List<string> GetMessages(int playerId)
+        {
+            return Notifier.TakeMessages(playerId);
+        }
 
 
         public Match JoinMatch(int playerId, string matchType)
@@ -43,21 +55,27 @@ namespace Chess
             selectedQueue.Enqueue(player);
 
             if (selectedQueue.Count < 2)
+            {
+                foreach (IQueueObserver observer in Observers)
+                {
+                    observer.PlayerIsWaiting(player);
+                }
                 return null;
+            }
 
             Player p1 = selectedQueue.Dequeue();
             Player p2 = selectedQueue.Dequeue();
 
-            Match match;
-
-            if (matchType.ToLower() == "ranked")
-                match = new RankedMatch(p1, p2);
-            else
-                match = new CasualMatch(p1, p2);
+            Match match = MatchFactory.CreateMatch(matchType, p1, p2);
 
             match.ID = MatchID++;
 
             ActiveMatches.Add(match.ID, match);
+
+            foreach (IQueueObserver observer in Observers)
+            {
+                observer.MatchFound(match);
+            }
 
             return match;
         }

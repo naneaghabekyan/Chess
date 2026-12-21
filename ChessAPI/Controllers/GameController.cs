@@ -58,6 +58,21 @@ namespace ChessAPI.Controllers
 
         }
 
+        /// <response code="200">List of new messages.</response>
+        /// <response code="401">Player was not authorized․ Missing access token.</response>
+        [Authorize]
+        [HttpGet("notifications")]
+        [ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public IActionResult GetNotifications()
+        {
+            int id = int.Parse(User.FindFirst("id")?.Value);
+
+            List<string> messages = game.GetMessages(id);
+
+            return Ok(messages);
+        }
+
         /// <response code="200">The match started successful.</response>
         /// <response code="400">Incorrect match id.</response>
         /// <response code="401">Player was not authorized․ Missing access token.</response>
