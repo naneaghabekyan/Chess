@@ -1,8 +1,8 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
-using System.Security.Principal;
 using System.Text;
+using Chess.Domain.Responses;
 using Microsoft.IdentityModel.Tokens;
 using Models;
 
@@ -36,5 +36,14 @@ public class TokenService
     {
         var randomBytes = RandomNumberGenerator.GetBytes(64);
         return Convert.ToBase64String(randomBytes);
+    }
+
+    public LoginResponse GetTokens(Player player)
+    {
+        LoginResponse response = new LoginResponse();
+        response.AccessToken = GenerateAccessToken(player);
+        response.RefreshToken = GenerateRefreshToken();
+
+        return response;
     }
 }

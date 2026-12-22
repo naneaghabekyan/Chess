@@ -1,13 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Linq;
-using System.Numerics;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using System.Threading.Tasks;
-using Chess.Application.GameLogic;
+﻿using Chess.Application.GameLogic;
 using Chess.Application.Interfaces;
 using Chess.Data.Repositories;
 using Models;

@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 using Chess.Domain.Responses;
-using Models;
 
 namespace Chess.API.Midlware;
 

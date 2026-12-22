@@ -1,11 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Models;
-using System.Security.Principal;
 using Chess.Data.Repositories;
 using Chess.Domain.Responses;
 using Chess.Application.Exceptions;
@@ -21,15 +15,14 @@ namespace Chess.Application.Services.UserService
             if (string.IsNullOrEmpty(nickname) || string.IsNullOrEmpty(password))
                 throw new InvalidNickOrPasException("Epmty nickname or password");
 
-            if (playerRepository.CheckPlayerExists(nickname) != null)
-                throw new NotUniqueNickException("The nickname already exists");
-
             if (nickname.Length > 30)
                 throw new LongNicknameException("The nickname must not excced 30 characters");
 
             if (password.Length < 8)
                 throw new ShortPasswordException("The password must be at least 8 characters");
 
+            if (playerRepository.CheckPlayerExists(nickname) != null)
+                throw new NotUniqueNickException("The nickname already exists");
 
 
             Player player = new Player(nickname);
@@ -56,9 +49,7 @@ namespace Chess.Application.Services.UserService
             {
                 TokenService token = new TokenService();
 
-                LoginResponse response = new LoginResponse();
-                response.AccessToken = token.GenerateAccessToken(player);
-                response.RefreshToken = token.GenerateRefreshToken();
+                var response = token.GetTokens(player);
 
                 TokenRepository tokenRepository = new TokenRepository();
                 tokenRepository.AddRefreshToken(response.RefreshToken, player.Id);
@@ -72,6 +63,7 @@ namespace Chess.Application.Services.UserService
 
         }
 
+
         public LoginResponse GetToken(string refreshToken)
         {
             TokenRepository tokenRepository = new TokenRepository();
@@ -82,13 +74,10 @@ namespace Chess.Application.Services.UserService
                 throw new InValidRefreshTokenException("Your refresh token wasn not found.");
 
             TokenService token = new TokenService();
-
-            LoginResponse response = new LoginResponse();
-            response.AccessToken = token.GenerateAccessToken(player);
-            response.RefreshToken = token.GenerateRefreshToken();
+            var response = token.GetTokens(player);
 
 
-            tokenRepository.UpdateToken(response.RefreshToken, player.Id);
+            tokenRepository.UpdateToken(response.RefreshToken, refreshToken);
 
             return response;
         }

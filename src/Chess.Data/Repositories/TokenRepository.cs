@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.PortableExecutable;
-using System.Text;
-using System.Threading.Tasks;
-using Data;
+﻿using Data;
 using Microsoft.Data.SqlClient;
 using Models;
 
@@ -34,20 +28,22 @@ namespace Chess.Data.Repositories
             }
         }
 
-        public void UpdateToken(string value, int id)
+        public void UpdateToken(string newvalue, string oldvalue)
         {
             using (SqlConnection connection = db.CreateConnection())
             {
                 connection.Open();
 
-                string query = @"Update RefreshToken
-                                 Set TokenValue=@value
-                                 Where PlayerID=@id";
+                string query = @"UPDATE RefreshToken
+                                 SET TokenValue = @newValue
+                                 WHERE TokenValue = @oldValue
+                                 AND Revoked = 0
+                                 AND Expires > GETDATE()";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@value", value);
-                    command.Parameters.AddWithValue("@id", id);
+                    command.Parameters.AddWithValue("@oldvalue", oldvalue);
+                    command.Parameters.AddWithValue("@newvalue", newvalue);
                     command.ExecuteNonQuery();
 
                 }

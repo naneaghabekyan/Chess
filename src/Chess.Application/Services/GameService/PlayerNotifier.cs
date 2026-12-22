@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using Chess.Application.GameLogic;
+﻿using Chess.Application.GameLogic;
 using Chess.Application.Interfaces;
 using Models;
 

@@ -1,14 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Numerics;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using System.Threading.Tasks;
-using Models;
-
-namespace Chess.Application.GameLogic
+﻿namespace Chess.Application.GameLogic
 {
     public class Game
     {

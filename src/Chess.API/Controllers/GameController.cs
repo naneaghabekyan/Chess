@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Models;
 using Microsoft.AspNetCore.Authorization;
 using Chess.Application.Services.GameService;
 using Chess.Application.Exceptions;
