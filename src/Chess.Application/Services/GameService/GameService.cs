@@ -3,6 +3,7 @@ using Chess.Application.Interfaces;
 using Chess.Data.Repositories;
 using Models;
 using Chess.Application.Exceptions;
+using ChessAPI;
 
 namespace Chess.Application.Services.GameService
 {
@@ -28,8 +29,18 @@ namespace Chess.Application.Services.GameService
             return Notifier.TakeMessages(playerId);
         }
 
+        private MatchResponse ToResponse(Match match)
+        {
+            return new MatchResponse
+            {
+                MatchID = match.ID,
+                MatchType = match.GetMatchType(),
+                Player1 = match.Player1.Nickname,
+                Player2 = match.Player2.Nickname
+            };
+        }
 
-        public Match JoinMatch(int playerId, string matchType)
+        public MatchResponse JoinMatch(int playerId, string matchType)
         {
             Player player = Players.GetPlayerById(playerId);
             if (player == null)
@@ -71,10 +82,10 @@ namespace Chess.Application.Services.GameService
                 observer.MatchFound(match);
             }
 
-            return match;
+            return ToResponse(match);
         }
 
-        public Match StartMatch(int id)
+        public MatchResponse StartMatch(int id)
         {
             Match match;
             if (ActiveMatches.ContainsKey(id))
@@ -84,7 +95,7 @@ namespace Chess.Application.Services.GameService
 
             match.Start();
 
-            return match;
+            return ToResponse(match);
         }
 
         public void MakeMove(int id, string pos)

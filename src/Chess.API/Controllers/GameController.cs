@@ -35,18 +35,12 @@ namespace ChessAPI.Controllers
             {
                 int id = int.Parse(User.FindFirst("id")?.Value);
                
-                Match match = game.JoinMatch(id, type);
+                var match = game.JoinMatch(id, type);
 
                 if (match == null)
                     return Ok("Wait for a second player");
 
-                return Ok(new MatchResponse
-                {
-                    MatchID = match.ID,
-                    MatchType = type,
-                    Player1 = match.Player1.Nickname,
-                    Player2 = match.Player2.Nickname
-                });
+                return Ok(match);
             }
             catch (PlayerNotFoundException ex)
             {
@@ -87,14 +81,9 @@ namespace ChessAPI.Controllers
         {
             try
             {
-                Match match = game.StartMatch(matchid);
+                var match = game.StartMatch(matchid);
 
-                return Ok(new MatchResponse
-                {
-                    MatchID = match.ID,
-                    Player1 = match.Player1.Nickname,
-                    Player2 = match.Player2.Nickname
-                });
+                return Ok(match);
             }
             catch(IncorrectMatchIdException ex)
             {
