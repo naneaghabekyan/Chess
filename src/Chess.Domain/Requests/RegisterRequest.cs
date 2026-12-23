@@ -1,4 +1,4 @@
-﻿namespace Models
+﻿namespace Chess.Domain.Requests
 {
     public class RegisterRequest
     {

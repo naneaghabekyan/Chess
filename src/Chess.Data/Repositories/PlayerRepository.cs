@@ -77,36 +77,7 @@ namespace Chess.Data.Repositories
             }
         }
 
-        public List<Player> GetLeaderBoard()
-        {
-            List<Player> players = new List<Player>();
 
-
-            using (SqlConnection connaction = db.CreateConnection())
-            {
-                connaction.Open();
-                string query = "Select PlayerID,Nickname,Rank From Players Order By Rank Desc";
-
-                using (SqlCommand command = new SqlCommand(query, connaction))
-                using (SqlDataReader reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        Player temp = new Player();
-
-                        temp.Id = (int)reader["PlayerID"];
-                        temp.Nickname = reader["Nickname"].ToString();
-                        temp.Rank = (int)reader["Rank"];
-
-                        players.Add(temp);
-
-                    }
-
-                }
-
-            }
-            return players;
-        }
 
         public Player GetPlayerById(int id)
         {

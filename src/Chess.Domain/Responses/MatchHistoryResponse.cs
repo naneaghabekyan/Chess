@@ -1,6 +1,6 @@
-﻿namespace Models
+﻿namespace Chess.Domain.Responses
 {
-    public class MatchHistory
+    public class MatchHistoryResponse
     {
         public string MatchType { get; set; }
         public DateTime StartTime { get; set; }

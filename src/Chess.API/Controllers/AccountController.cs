@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Models;
 using Chess.Application.Services.UserService;
 using Chess.Application.Exceptions;
 using Chess.Domain.Responses;
+using Chess.Domain.Requests;
 
 namespace ChessAPI.Controllers
 {

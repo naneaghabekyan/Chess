@@ -1,5 +1,6 @@
 ﻿using Chess.Data.Repositories;
 using Models;
+using Chess.Domain.Responses;
 
 namespace Chess.Application.Services.GameService
 {
@@ -7,17 +8,16 @@ namespace Chess.Application.Services.GameService
     {
 
         private MatchRepository History = new MatchRepository();
-        private PlayerRepository Players = new PlayerRepository();
-        public List<MatchHistory> ShowHistory()
+        public List<MatchHistoryResponse> ShowHistory()
         {
             return History.GetMatchHistory();
         }
 
 
 
-        public List<Player> ShowLeaderBoard()
+        public List<LeaderboardResponse> ShowLeaderBoard()
         {
-            return Players.GetLeaderBoard();
+            return History.GetLeaderBoard();
         }
     }
 }

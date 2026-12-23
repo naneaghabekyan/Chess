@@ -1,6 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using Models;
 using Data;
+using Chess.Domain.Responses;
 
 namespace Chess.Data.Repositories
 {
@@ -46,9 +47,9 @@ namespace Chess.Data.Repositories
             }
         }
 
-        public List<MatchHistory> GetMatchHistory()
+        public List<MatchHistoryResponse> GetMatchHistory()
         {
-            List<MatchHistory> history = new List<MatchHistory>();
+            List<MatchHistoryResponse> history = new List<MatchHistoryResponse>();
             using (SqlConnection connection = db.CreateConnection())
             {
                 connection.Open();
@@ -65,7 +66,7 @@ namespace Chess.Data.Repositories
 
                     while (reader.Read())
                     {
-                        MatchHistory temp = new MatchHistory();
+                        MatchHistoryResponse temp = new MatchHistoryResponse();
 
                         temp.MatchType = reader["MatchType"].ToString();
                         temp.StartTime = (DateTime)reader["StartTime"];
@@ -78,6 +79,38 @@ namespace Chess.Data.Repositories
                     return history;
                 }
             }
+        }
+
+
+        public List<LeaderboardResponse> GetLeaderBoard()
+        {
+            List<LeaderboardResponse> players = new List<LeaderboardResponse>();
+
+
+            using (SqlConnection connaction = db.CreateConnection())
+            {
+                connaction.Open();
+                string query = "Select Nickname,Rank From Players Order By Rank Desc";
+
+                using (SqlCommand command = new SqlCommand(query, connaction))
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        LeaderboardResponse temp = new LeaderboardResponse();
+
+        
+                        temp.Nickname = reader["Nickname"].ToString();
+                        temp.Rank = (int)reader["Rank"];
+
+                        players.Add(temp);
+
+                    }
+
+                }
+
+            }
+            return players;
         }
     }
 }
