@@ -2,20 +2,21 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Chess.Application.Interfaces;
 using Chess.Domain.Responses;
 using Microsoft.IdentityModel.Tokens;
 using Models;
 
 namespace Chess.Application.Services.UserService;
 
-public class TokenService
+public class TokenService : ITokenService
 {
     private const string SecretKey = "naneaghabekyan'sverysecretprotectedkeytogeneratejwt";
 
 
 
 
-    public string GenerateAccessToken(Player account)
+    private string GenerateAccessToken(Player account)
     {
         List<Claim> claims = new List<Claim>
         {
@@ -32,7 +33,7 @@ public class TokenService
         return new JwtSecurityTokenHandler().WriteToken(jwtToken);
     }
 
-    public string GenerateRefreshToken()
+    private string GenerateRefreshToken()
     {
         var randomBytes = RandomNumberGenerator.GetBytes(64);
         return Convert.ToBase64String(randomBytes);

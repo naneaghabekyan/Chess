@@ -1,10 +1,10 @@
-﻿using Chess.Data.Repositories;
-using Models;
+﻿using Chess.Application.Interfaces;
+using Chess.Data.Repositories;
 using Chess.Domain.Responses;
 
 namespace Chess.Application.Services.GameService
 {
-    public class StatisticsService
+    public class StatisticsService : IStatisticsService
     {
 
         private MatchRepository History = new MatchRepository();

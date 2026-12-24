@@ -1,17 +1,22 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Chess.Application.Services.UserService;
 using Chess.Application.Exceptions;
 using Chess.Domain.Responses;
 using Chess.Domain.Requests;
+using Chess.Application.Interfaces;
 
 namespace ChessAPI.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
-    public class accountController : ControllerBase
+    [Route("api/account")]
+    public class AccountController : ControllerBase
     {
 
-        private AccountService account = new AccountService();
+        private readonly IAccountService _accountService;
+
+        public AccountController(IAccountService accountService)
+        {
+            _accountService = accountService;
+        }
 
         /// <response code="200">Register successful.</response>
         /// <response code="400">Invalid nickname or password</response>
@@ -25,7 +30,7 @@ namespace ChessAPI.Controllers
         {
             try
             {
-                account.RegisterPlayer(request.Nickname, request.Password);
+                _accountService.RegisterPlayer(request.Nickname, request.Password);
 
                 return Ok("Account has been created");
             }
@@ -60,7 +65,7 @@ namespace ChessAPI.Controllers
         {
             try
             {
-                var token = account.Login(request.Nickname, request.Password);
+                var token = _accountService.Login(request.Nickname, request.Password);
                 return Ok(token);
             }
             catch (PlayerNotFoundException ex)
@@ -84,7 +89,7 @@ namespace ChessAPI.Controllers
         {
             try
             {
-                return Ok(account.GetToken(refreshToken));
+                return Ok(_accountService.GetToken(refreshToken));
             }
             catch(InValidRefreshTokenException ex)
             {

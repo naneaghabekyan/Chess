@@ -3,12 +3,19 @@ using Models;
 using Chess.Data.Repositories;
 using Chess.Domain.Responses;
 using Chess.Application.Exceptions;
+using Chess.Application.Interfaces;
 
 namespace Chess.Application.Services.UserService
 {
-    public class AccountService
+    public class AccountService : IAccountService
     {
         private PlayerRepository playerRepository = new PlayerRepository();
+        private readonly ITokenService _tokenService;
+
+        public AccountService(ITokenService tokenService)
+        {
+            _tokenService = tokenService;
+        }
 
         public void RegisterPlayer(string nickname, string password)
         {
@@ -47,9 +54,7 @@ namespace Chess.Application.Services.UserService
             var result = new PasswordHasher<Player>().VerifyHashedPassword(player, player.PasswordHash, password);
             if (result == PasswordVerificationResult.Success)
             {
-                TokenService token = new TokenService();
-
-                var response = token.GetTokens(player);
+                var response = _tokenService.GetTokens(player);
 
                 TokenRepository tokenRepository = new TokenRepository();
                 tokenRepository.AddRefreshToken(response.RefreshToken, player.Id);
@@ -73,8 +78,7 @@ namespace Chess.Application.Services.UserService
             if (player == null)
                 throw new InValidRefreshTokenException("Your refresh token wasn not found.");
 
-            TokenService token = new TokenService();
-            var response = token.GetTokens(player);
+            var response = _tokenService.GetTokens(player);
 
 
             tokenRepository.UpdateToken(response.RefreshToken, refreshToken);

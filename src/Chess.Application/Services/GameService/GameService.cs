@@ -3,11 +3,11 @@ using Chess.Application.Interfaces;
 using Chess.Data.Repositories;
 using Models;
 using Chess.Application.Exceptions;
-using ChessAPI;
+using Chess.Domain.Responses;
 
 namespace Chess.Application.Services.GameService
 {
-    public class GameService
+    public class GameService : IGameService
     {
 
         private Queue<Player> RankedQueue = new Queue<Player>();
