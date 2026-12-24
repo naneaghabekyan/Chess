@@ -1,0 +1,15 @@
+﻿namespace Models
+{
+    abstract public class Figure
+    {
+       public bool Colour {  get; set; }
+       public string SymbolName { get; set; }
+       abstract public void NameSetter(bool col);
+       abstract public bool FigureValidMove(int srow,int scol,int erow, int ecol);
+
+        public Figure(bool col)
+        {
+            Colour = col;
+        }
+    }
+}
