@@ -1,6 +1,6 @@
 ﻿using Chess.Application.GameLogic;
 using Chess.Application.Interfaces;
-using Chess.Data.Repositories;
+using Chess.Data.Interfaces;
 using Models;
 using Chess.Application.Exceptions;
 using Chess.Domain.Responses;
@@ -12,16 +12,18 @@ namespace Chess.Application.Services.GameService
 
         private Queue<Player> RankedQueue = new Queue<Player>();
         private Queue<Player> CasualQueue = new Queue<Player>();
-        private PlayerRepository Players = new PlayerRepository();
         private Dictionary<int, Match> ActiveMatches = new Dictionary<int, Match>();
         private PlayerNotifier Notifier = new PlayerNotifier();
         private List<IQueueObserver> Observers = new List<IQueueObserver>();
 
+        private readonly IPlayerRepository _playerRepository; 
+
         private int MatchID = 1;
 
-        public GameService()
+        public GameService(IPlayerRepository playerRepository)
         {
             Observers.Add(Notifier);
+            _playerRepository = playerRepository;
         }
 
         public List<string> GetMessages(int playerId)
@@ -42,7 +44,7 @@ namespace Chess.Application.Services.GameService
 
         public MatchResponse JoinMatch(int playerId, string matchType)
         {
-            Player player = Players.GetPlayerById(playerId);
+            Player player = _playerRepository.GetPlayerById(playerId);
             if (player == null)
                 throw new PlayerNotFoundException("The player does not exist");
 

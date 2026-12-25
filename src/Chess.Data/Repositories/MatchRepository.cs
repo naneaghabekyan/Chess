@@ -2,10 +2,11 @@
 using Models;
 using Data;
 using Chess.Domain.Responses;
+using Chess.Data.Interfaces;
 
 namespace Chess.Data.Repositories
 {
-    public class MatchRepository
+    public class MatchRepository : IMatchRepository
     {
         private DatabaseConnection db = new DatabaseConnection();
 
