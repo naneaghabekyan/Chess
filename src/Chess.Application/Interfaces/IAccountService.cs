@@ -1,11 +1,12 @@
 ﻿using Chess.Domain.Responses;
+using Chess.Domain.Requests;
 
 namespace Chess.Application.Interfaces
 {
     public interface IAccountService
     {
-        void RegisterPlayer(string nickname, string password);
-        LoginResponse Login(string nickname, string password);
+        void RegisterPlayer(RegisterRequest request);
+        LoginResponse Login(LoginRequest request);
 
         LoginResponse GetToken(string refreshToken);
     }

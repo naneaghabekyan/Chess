@@ -4,6 +4,7 @@ using Chess.Domain.Responses;
 using Chess.Application.Exceptions;
 using Chess.Application.Interfaces;
 using Chess.Data.Interfaces;
+using Chess.Domain.Requests;
 
 namespace Chess.Application.Services.UserService
 {
@@ -22,24 +23,15 @@ namespace Chess.Application.Services.UserService
             _playerRepository = playerRepository;
         }
 
-        public void RegisterPlayer(string nickname, string password)
+        public void RegisterPlayer(RegisterRequest request)
         {
-            if (string.IsNullOrEmpty(nickname) || string.IsNullOrEmpty(password))
-                throw new InvalidNickOrPasException("Epmty nickname or password");
-
-            if (nickname.Length > 30)
-                throw new LongNicknameException("The nickname must not excced 30 characters");
-
-            if (password.Length < 8)
-                throw new ShortPasswordException("The password must be at least 8 characters");
-
-            if (_playerRepository.CheckPlayerExists(nickname) != null)
+            if (_playerRepository.CheckPlayerExists(request.Nickname) != null)
                 throw new NotUniqueNickException("The nickname already exists");
 
 
-            Player player = new Player(nickname);
+            Player player = new Player(request.Nickname);
 
-            var pas = new PasswordHasher<Player>().HashPassword(player, password);
+            var pas = new PasswordHasher<Player>().HashPassword(player, request.Password);
             player.PasswordHash = pas;
 
 
@@ -49,26 +41,22 @@ namespace Chess.Application.Services.UserService
         }
 
 
-        public LoginResponse Login(string nickname, string password)
+        public LoginResponse Login(LoginRequest request)
         {
-            Player player = _playerRepository.CheckPlayerExists(nickname);
+            Player player = _playerRepository.CheckPlayerExists(request.Nickname);
 
             if (player == null)
                 throw new PlayerNotFoundException("Incorrect login");
 
-            var result = new PasswordHasher<Player>().VerifyHashedPassword(player, player.PasswordHash, password);
-            if (result == PasswordVerificationResult.Success)
-            {
-                var response = _tokenService.GetTokens(player);
+            var result = new PasswordHasher<Player>().VerifyHashedPassword(player, player.PasswordHash, request.Password);
 
-                _tokenRepository.AddRefreshToken(response.RefreshToken, player.Id);
-
-                return response;
-            }
-            else
-            {
+            if (result == PasswordVerificationResult.Failed)
                 throw new IncorrectPasswordException("Incorrect password");
-            }
+
+            var response = _tokenService.GetTokens(player);
+            _tokenRepository.AddRefreshToken(response.RefreshToken, player.Id);
+
+            return response;
 
         }
 

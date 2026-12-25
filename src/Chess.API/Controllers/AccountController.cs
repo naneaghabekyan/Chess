@@ -23,50 +23,50 @@ namespace ChessAPI.Controllers
         /// <response code="409">Not unique nickname. </response>
         [HttpPost("register")]
         [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult RegisterPlayer([FromBody] RegisterRequest request)
         {
             try
             {
-                _accountService.RegisterPlayer(request.Nickname, request.Password);
+                _accountService.RegisterPlayer(request);
 
                 return Ok("Account has been created");
             }
-            catch(InvalidNickOrPasException ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            //catch(InvalidNickOrPasException ex)
+            //{
+            //    return BadRequest(ex.Message);
+            //}
             catch(NotUniqueNickException ex)
             {
                 return Conflict(ex.Message);
             }
-            catch (LongNicknameException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-            catch (ShortPasswordException ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            //catch (LongNicknameException ex)
+            //{
+            //    return BadRequest(ex.Message);
+            //}
+            //catch (ShortPasswordException ex)
+            //{
+            //    return BadRequest(ex.Message);
+            //}
         }
 
-       
+
         /// <response code="200">Login successful. Access and Refresh tokens returned.</response>
         /// <response code="401">Incorrect password.</response>
         /// <response code="404">Incorrect login.</response>
         [HttpPost("login")]
-        [ProducesResponseType(typeof(LoginResponse),StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public IActionResult Login([FromBody] RegisterRequest request)
+        public IActionResult Login([FromBody] LoginRequest request)
         {
             try
             {
-                var token = _accountService.Login(request.Nickname, request.Password);
-                return Ok(token);
+                return Ok(_accountService.Login(request));
             }
             catch (PlayerNotFoundException ex)
             {
