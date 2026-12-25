@@ -1,67 +1,72 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Chess.Application.Services.UserService;
 using Chess.Application.Exceptions;
 using Chess.Domain.Responses;
 using Chess.Domain.Requests;
+using Chess.Application.Interfaces;
 
 namespace ChessAPI.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
-    public class accountController : ControllerBase
+    [Route("api/account")]
+    public class AccountController : ControllerBase
     {
 
-        private AccountService account = new AccountService();
+        private readonly IAccountService _accountService;
+
+        public AccountController(IAccountService accountService)
+        {
+            _accountService = accountService;
+        }
 
         /// <response code="200">Register successful.</response>
         /// <response code="400">Invalid nickname or password</response>
         /// <response code="409">Not unique nickname. </response>
         [HttpPost("register")]
         [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult RegisterPlayer([FromBody] RegisterRequest request)
         {
             try
             {
-                account.RegisterPlayer(request.Nickname, request.Password);
+                _accountService.RegisterPlayer(request);
 
                 return Ok("Account has been created");
             }
-            catch(InvalidNickOrPasException ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            //catch(InvalidNickOrPasException ex)
+            //{
+            //    return BadRequest(ex.Message);
+            //}
             catch(NotUniqueNickException ex)
             {
                 return Conflict(ex.Message);
             }
-            catch (LongNicknameException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-            catch (ShortPasswordException ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            //catch (LongNicknameException ex)
+            //{
+            //    return BadRequest(ex.Message);
+            //}
+            //catch (ShortPasswordException ex)
+            //{
+            //    return BadRequest(ex.Message);
+            //}
         }
 
-       
+
         /// <response code="200">Login successful. Access and Refresh tokens returned.</response>
         /// <response code="401">Incorrect password.</response>
         /// <response code="404">Incorrect login.</response>
         [HttpPost("login")]
-        [ProducesResponseType(typeof(LoginResponse),StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public IActionResult Login([FromBody] RegisterRequest request)
+        public IActionResult Login([FromBody] LoginRequest request)
         {
             try
             {
-                var token = account.Login(request.Nickname, request.Password);
-                return Ok(token);
+                return Ok(_accountService.Login(request));
             }
             catch (PlayerNotFoundException ex)
             {
@@ -84,7 +89,7 @@ namespace ChessAPI.Controllers
         {
             try
             {
-                return Ok(account.GetToken(refreshToken));
+                return Ok(_accountService.GetToken(refreshToken));
             }
             catch(InValidRefreshTokenException ex)
             {

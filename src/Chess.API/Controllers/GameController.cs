@@ -1,20 +1,22 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Chess.Application.Services.GameService;
 using Chess.Application.Exceptions;
-using Chess.Application.GameLogic;
+using Chess.Application.Interfaces;
+using Chess.Domain.Responses;
+using Chess.Domain.Requests;
+
 
 namespace ChessAPI.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
-    public class gameController : ControllerBase
+    [Route("api/game")]
+    public class GameController : ControllerBase
     {
 
-        private readonly GameService game;
-        public gameController(GameService game)
+        private readonly IGameService _gameService;
+        public GameController(IGameService game)
         {
-            this.game = game;
+            _gameService = game;
         }
 
 
@@ -35,7 +37,7 @@ namespace ChessAPI.Controllers
             {
                 int id = int.Parse(User.FindFirst("id")?.Value);
                
-                var match = game.JoinMatch(id, type);
+                var match = _gameService.JoinMatch(id, type);
 
                 if (match == null)
                     return Ok("Wait for a second player");
@@ -63,7 +65,7 @@ namespace ChessAPI.Controllers
         {
             int id = int.Parse(User.FindFirst("id")?.Value);
 
-            List<string> messages = game.GetMessages(id);
+            List<string> messages = _gameService.GetMessages(id);
 
             return Ok(messages);
         }
@@ -81,7 +83,7 @@ namespace ChessAPI.Controllers
         {
             try
             {
-                var match = game.StartMatch(matchid);
+                var match = _gameService.StartMatch(matchid);
 
                 return Ok(match);
             }
@@ -105,7 +107,7 @@ namespace ChessAPI.Controllers
         {
             try
             {
-                game.MakeMove(matchid, position);
+                _gameService.MakeMove(matchid, position);
 
                 return Ok("Move accepted!");
             }
@@ -133,7 +135,7 @@ namespace ChessAPI.Controllers
         {
             try
             {
-                bool result = game.GameIsOver(matchid);
+                bool result = _gameService.GameIsOver(matchid);
 
                 if (result)
                 {
