@@ -1,21 +1,13 @@
 using Chess.API.Extensions;
 using Chess.API.Midlware;
-using Chess.Application.Services.GameService;
 using Chess.Application.Services.UserService;
-using Chess.Application.Interfaces;
-using Chess.Data.Interfaces;
-using Chess.Data.Repositories;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddSingleton<IGameService, GameService>();
-builder.Services.AddSingleton<IPlayerRepository, PlayerRepository>();
-builder.Services.AddScoped<IAccountService, AccountService>();
-builder.Services.AddScoped<IStatisticsService, StatisticsService>();
-builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<ITokenRepository, TokenRepository>();
-builder.Services.AddScoped<IMatchRepository, MatchRepository>();
+builder.Services.AddApplicationServices();
+builder.Services.AddRepositories();
 
 
 builder.Services.AddSwagger();
