@@ -28,28 +28,9 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult RegisterPlayer([FromBody] RegisterRequest request)
         {
-            try
-            {
-                _accountService.RegisterPlayer(request);
+            _accountService.RegisterPlayer(request);
 
-                return Ok("Account has been created");
-            }
-            //catch(InvalidNickOrPasException ex)
-            //{
-            //    return BadRequest(ex.Message);
-            //}
-            catch(NotUniqueNickException ex)
-            {
-                return Conflict(ex.Message);
-            }
-            //catch (LongNicknameException ex)
-            //{
-            //    return BadRequest(ex.Message);
-            //}
-            //catch (ShortPasswordException ex)
-            //{
-            //    return BadRequest(ex.Message);
-            //}
+            return Ok("Account has been created");
         }
 
 
@@ -64,18 +45,7 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult Login([FromBody] LoginRequest request)
         {
-            try
-            {
-                return Ok(_accountService.Login(request));
-            }
-            catch (PlayerNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (IncorrectPasswordException ex)
-            {
-                return Unauthorized(ex.Message);
-            }
+            return Ok(_accountService.Login(request));
         }
 
 
@@ -87,14 +57,8 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult UpdateAccessToken([FromBody] string refreshToken)
         {
-            try
-            {
-                return Ok(_accountService.GetToken(refreshToken));
-            }
-            catch(InValidRefreshTokenException ex)
-            {
-                return Unauthorized(ex.Message);
-            }
+            return Ok(_accountService.GetToken(refreshToken));
         }
+
     }
 }

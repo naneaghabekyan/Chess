@@ -33,26 +33,14 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult FindMatch(string type)
         {
-            try
-            {
-                int id = int.Parse(User.FindFirst("id")?.Value);
+            int id = int.Parse(User.FindFirst("id")?.Value);
                
-                var match = _gameService.JoinMatch(id, type);
+            var match = _gameService.JoinMatch(id, type);
 
-                if (match == null)
-                    return Ok("Wait for a second player");
+            if (match == null)
+               return Ok("Wait for a second player");
 
-                return Ok(match);
-            }
-            catch (PlayerNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch(IncorrectMatchTypeException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-
+            return Ok(match);
         }
 
         /// <response code="200">List of new messages.</response>
@@ -105,20 +93,9 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult MakeMove(int matchid, [FromBody] string position)
         {
-            try
-            {
-                _gameService.MakeMove(matchid, position);
+            _gameService.MakeMove(matchid, position);
 
-                return Ok("Move accepted!");
-            }
-            catch (IncorrectMatchIdException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-            catch (InvalidMoveException ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            return Ok("Move accepted!");
         }
 
 
@@ -133,22 +110,14 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult CheckGameIsOver(int matchid) 
         {
-            try
-            {
-                bool result = _gameService.GameIsOver(matchid);
+            bool result = _gameService.GameIsOver(matchid);
 
-                if (result)
-                {
-                    return Ok("The game is over. This is checkmate!");
-                }
-
-                return Ok("Continue");
-            }
-            catch (IncorrectMatchIdException ex)
+            if (result)
             {
-                return BadRequest(ex.Message);
+                return Ok("The game is over. This is checkmate!");
             }
 
+            return Ok("Continue");
 
         }
 

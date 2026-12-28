@@ -11,15 +11,14 @@ builder.Services.AddRepositories();
 
 
 builder.Services.AddSwagger();
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddProblemDetails();
+
 
 builder.Services.AddAuth();
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseExceptionHandlingMiddleware();
 
 app.UseSwagger();
 app.UseSwaggerUI();
