@@ -1,52 +1,56 @@
-﻿namespace Chess.Application.Exceptions
+﻿using System.Net;
+
+namespace Chess.Application.Exceptions
 {
-
-
-    public class PlayerNotFoundException : Exception
+    public abstract class AppException : Exception
     {
-        public PlayerNotFoundException(string message) : base(message)
-        {
+        public int StatusCode { get; }
+        public string Title { get; }
 
+        protected AppException(string message, HttpStatusCode code, string title) : base(message)
+        {
+            StatusCode = (int)code;
+            Title = title;
         }
     }
-
-    public class IncorrectPasswordException : Exception
+    public class PlayerNotFoundException : AppException
     {
-        public IncorrectPasswordException(string message) : base(message)
-        {
-
-        }
+        public PlayerNotFoundException(string message) : base(message, HttpStatusCode.NotFound, ExceptionTitles.PlayerNotFound) { }
     }
 
-    public class IncorrectMatchIdException : Exception
+    public class IncorrectPasswordException : AppException
     {
-        public IncorrectMatchIdException(string message) : base(message)
-        {
-
-        }
-    }
-
-    public class NotUniqueNickException : Exception
-    {
-        public NotUniqueNickException(string message) : base(message) { }
+        public IncorrectPasswordException(string message) : base(message, HttpStatusCode.Unauthorized, ExceptionTitles.IncorrectPassword) { }
 
     }
 
-    public class IncorrectMatchTypeException : Exception
+    public class IncorrectMatchIdException : AppException
     {
-        public IncorrectMatchTypeException(string message) : base(message) { }
+        public IncorrectMatchIdException(string message) : base(message, HttpStatusCode.BadRequest, ExceptionTitles.IncorrectMatchId) { }
+        
+    }
+
+    public class NotUniqueNickException : AppException
+    {
+        public NotUniqueNickException(string message) : base(message, HttpStatusCode.Conflict, ExceptionTitles.NicknameExists) { }
 
     }
 
-    public class InvalidMoveException : Exception
+    public class IncorrectMatchTypeException : AppException
     {
-        public InvalidMoveException(string message) : base(message) { }
+        public IncorrectMatchTypeException(string message) : base(message, HttpStatusCode.BadRequest, ExceptionTitles.IncorrectMatchType) { }
 
     }
 
-    public class InValidRefreshTokenException : Exception
+    public class InvalidMoveException : AppException
     {
-        public InValidRefreshTokenException(string message) : base(message) { }
+        public InvalidMoveException(string message) : base(message, HttpStatusCode.BadRequest, ExceptionTitles.InvalidMove) { }
+
+    }
+
+    public class InValidRefreshTokenException : AppException
+    {
+        public InValidRefreshTokenException(string message) : base(message, HttpStatusCode.Unauthorized, ExceptionTitles.InvalidRefreshToken) { }
 
     }
 

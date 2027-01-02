@@ -36,38 +36,14 @@ public class ExceptionHandlingMiddleware
         {
             await _next(httpContext);
         }
-        catch (PlayerNotFoundException ex)
+        catch (AppException ex)
         {
-            await HandleExceptionAsync(httpContext, StatusCodes.Status404NotFound, "Player not found", ex.Message);
-        }
-        catch (IncorrectPasswordException ex)
-        {
-            await HandleExceptionAsync(httpContext, StatusCodes.Status401Unauthorized, "Incorrect password", ex.Message);
-        }
-        catch (InValidRefreshTokenException ex)
-        {
-            await HandleExceptionAsync(httpContext, StatusCodes.Status401Unauthorized, "Invalid refresh token", ex.Message);
-        }
-        catch (NotUniqueNickException ex)
-        {
-            await HandleExceptionAsync(httpContext, StatusCodes.Status409Conflict, "Nickname already exists", ex.Message);
-        }
-        catch (IncorrectMatchTypeException ex)
-        {
-            await HandleExceptionAsync(httpContext, StatusCodes.Status400BadRequest, "Incorrect match type", ex.Message);
-        }
-        catch (IncorrectMatchIdException ex)
-        {
-            await HandleExceptionAsync(httpContext, StatusCodes.Status400BadRequest, "Incorrect match id", ex.Message);
-        }
-        catch (InvalidMoveException ex)
-        {
-            await HandleExceptionAsync(httpContext, StatusCodes.Status400BadRequest, "Invalid move", ex.Message);
+            await HandleExceptionAsync(httpContext, ex.StatusCode, ex.Title, ex.Message);
         }
         catch (Exception)
         {
             await HandleExceptionAsync(httpContext, StatusCodes.Status500InternalServerError,
-                "Unhandled exception occured", "Something went wrong. Please try again later.");
+                ExceptionTitles.Unhandled, "Something went wrong. Please try again later.");
         }
     }
 }
