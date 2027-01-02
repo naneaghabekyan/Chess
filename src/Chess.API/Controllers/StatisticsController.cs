@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Chess.Application.Services.GameService;
 using Chess.Domain.Responses;
 using Chess.Application.Interfaces;
 

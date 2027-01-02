@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Chess.Application.Exceptions;
 using Chess.Domain.Responses;
 using Chess.Domain.Requests;
 using Chess.Application.Interfaces;

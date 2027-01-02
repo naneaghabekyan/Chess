@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Chess.Application.Exceptions;
 using Chess.Application.Interfaces;
 using Chess.Domain.Responses;
-using Chess.Domain.Requests;
 
 
 namespace ChessAPI.Controllers
