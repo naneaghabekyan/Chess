@@ -26,31 +26,9 @@
         }
     }
 
-
-
-    public class InvalidNickOrPasException : Exception
-    {
-        public InvalidNickOrPasException(string message) : base(message)
-        {
-
-        }
-    }
-
     public class NotUniqueNickException : Exception
     {
         public NotUniqueNickException(string message) : base(message) { }
-
-    }
-
-    public class LongNicknameException : Exception
-    {
-        public LongNicknameException(string message) : base(message) { }
-
-    }
-
-    public class ShortPasswordException : Exception
-    {
-        public ShortPasswordException(string message) : base(message) { }
 
     }
 

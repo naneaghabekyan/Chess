@@ -1,4 +1,4 @@
-﻿namespace ChessAPI
+﻿namespace Chess.Domain.Responses
 {
     public class MatchResponse
     {

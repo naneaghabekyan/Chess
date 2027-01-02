@@ -1,20 +1,22 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Chess.Application.Services.GameService;
 using Chess.Application.Exceptions;
-using Chess.Application.GameLogic;
+using Chess.Application.Interfaces;
+using Chess.Domain.Responses;
+using Chess.Domain.Requests;
+
 
 namespace ChessAPI.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
-    public class gameController : ControllerBase
+    [Route("api/game")]
+    public class GameController : ControllerBase
     {
 
-        private readonly GameService game;
-        public gameController(GameService game)
+        private readonly IGameService _gameService;
+        public GameController(IGameService game)
         {
-            this.game = game;
+            _gameService = game;
         }
 
 
@@ -31,26 +33,14 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult FindMatch(string type)
         {
-            try
-            {
-                int id = int.Parse(User.FindFirst("id")?.Value);
+            int id = int.Parse(User.FindFirst("id")?.Value);
                
-                var match = game.JoinMatch(id, type);
+            var match = _gameService.JoinMatch(id, type);
 
-                if (match == null)
-                    return Ok("Wait for a second player");
+            if (match == null)
+               return Ok("Wait for a second player");
 
-                return Ok(match);
-            }
-            catch (PlayerNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch(IncorrectMatchTypeException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-
+            return Ok(match);
         }
 
         /// <response code="200">List of new messages.</response>
@@ -63,7 +53,7 @@ namespace ChessAPI.Controllers
         {
             int id = int.Parse(User.FindFirst("id")?.Value);
 
-            List<string> messages = game.GetMessages(id);
+            List<string> messages = _gameService.GetMessages(id);
 
             return Ok(messages);
         }
@@ -81,7 +71,7 @@ namespace ChessAPI.Controllers
         {
             try
             {
-                var match = game.StartMatch(matchid);
+                var match = _gameService.StartMatch(matchid);
 
                 return Ok(match);
             }
@@ -103,20 +93,9 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult MakeMove(int matchid, [FromBody] string position)
         {
-            try
-            {
-                game.MakeMove(matchid, position);
+            _gameService.MakeMove(matchid, position);
 
-                return Ok("Move accepted!");
-            }
-            catch (IncorrectMatchIdException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-            catch (InvalidMoveException ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            return Ok("Move accepted!");
         }
 
 
@@ -131,22 +110,14 @@ namespace ChessAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult CheckGameIsOver(int matchid) 
         {
-            try
-            {
-                bool result = game.GameIsOver(matchid);
+            bool result = _gameService.GameIsOver(matchid);
 
-                if (result)
-                {
-                    return Ok("The game is over. This is checkmate!");
-                }
-
-                return Ok("Continue");
-            }
-            catch (IncorrectMatchIdException ex)
+            if (result)
             {
-                return BadRequest(ex.Message);
+                return Ok("The game is over. This is checkmate!");
             }
 
+            return Ok("Continue");
 
         }
 

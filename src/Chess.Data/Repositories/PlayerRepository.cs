@@ -1,10 +1,11 @@
-﻿using Data;
+﻿using Chess.Data.Interfaces;
+using Data;
 using Microsoft.Data.SqlClient;
 using Models;
 
 namespace Chess.Data.Repositories
 {
-    public class PlayerRepository
+    public class PlayerRepository : IPlayerRepository
     {
         private DatabaseConnection db = new DatabaseConnection();
 
